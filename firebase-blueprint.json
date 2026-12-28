@@ -1,0 +1,409 @@
+{
+  "entities": {
+    "PlatformOwner": {
+      "title": "PlatformOwner",
+      "description": "Singleton record enforcing exactly one exclusive Super Admin owner account.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of the exclusive Super Admin." },
+        "ownerEmail": { "type": "string", "description": "Verified owner email address." },
+        "securityPinHash": { "type": "string", "description": "Optional SHA-256 hash for Super Admin session re-authentication." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["ownerUid", "ownerEmail", "createdAt", "updatedAt"]
+    },
+    "UserAccount": {
+      "title": "UserAccount",
+      "description": "Core academy account state without private PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Matches Firebase Auth UID." },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "role": { "type": "string", "enum": ["UNASSIGNED", "STUDENT", "ADMIN", "SUPER_ADMIN"] },
+        "paymentStatus": { "type": "string", "enum": ["AWAITING_PAYMENT", "SUBMITTED", "UNDER_VERIFICATION", "APPROVED", "REJECTED", "INFO_REQUIRED"] },
+        "profileCompleted": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "language": { "type": "string", "enum": ["en", "hi", "hinglish", "ur", "ar"] },
+        "totalPoints": { "type": "integer" },
+        "performanceScore": { "type": "integer" },
+        "learningProgress": { "type": "integer" },
+        "streakDays": { "type": "integer" },
+        "batchName": { "type": "string" },
+        "programTitle": { "type": "string" },
+        "mentorshipStartAt": { "type": "string", "format": "date-time" },
+        "mentorshipEndsAt": { "type": "string", "format": "date-time" },
+        "privacyAccepted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Written with FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "displayName", "username", "role", "paymentStatus", "profileCompleted", "suspended", "language", "totalPoints", "performanceScore", "learningProgress", "streakDays", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document accessible only to owner and Super Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "gender": { "type": "string", "enum": ["Male", "Female", ""] },
+        "dob": { "type": "string" },
+        "country": { "type": "string" },
+        "bio": { "type": "string" },
+        "learningGoal": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "mobile", "gender", "dob", "country", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Super Admin-granted Admin role with scoped permissions.",
+      "type": "object",
+      "properties": {
+        "adminUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "email": { "type": "string" },
+        "active": { "type": "boolean" },
+        "permissions": { "type": "array" },
+        "responsibilities": { "type": "string" },
+        "assignedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["adminUid", "displayName", "email", "active", "permissions", "responsibilities", "assignedBy", "createdAt", "updatedAt"]
+    },
+    "InstructorRecord": {
+      "title": "InstructorRecord",
+      "description": "Instructor profile, assigned courses, and Super Admin commission configuration.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "specialty": { "type": "string" },
+        "email": { "type": "string" },
+        "commissionPercent": { "type": "integer" },
+        "totalEarningsInr": { "type": "integer" },
+        "totalPayoutInr": { "type": "integer" },
+        "assignedStudentsCount": { "type": "integer" },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "specialty", "email", "commissionPercent", "totalEarningsInr", "totalPayoutInr", "assignedStudentsCount", "active", "createdAt", "updatedAt"]
+    },
+    "PaymentRequest": {
+      "title": "PaymentRequest",
+      "description": "Manual payment Transaction ID submission awaiting Super Admin verification.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "email": { "type": "string" },
+        "mobile": { "type": "string" },
+        "programName": { "type": "string" },
+        "amountInr": { "type": "integer" },
+        "transactionId": { "type": "string" },
+        "normalizedTxId": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "UNDER_VERIFICATION", "APPROVED", "REJECTED", "INFO_REQUIRED"] },
+        "assignedRole": { "type": "string", "enum": ["NONE", "STUDENT", "ADMIN"] },
+        "adminNote": { "type": "string" },
+        "verifiedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "fullName", "email", "mobile", "programName", "amountInr", "transactionId", "normalizedTxId", "status", "assignedRole", "createdAt", "updatedAt"]
+    },
+    "TransactionLock": {
+      "title": "TransactionLock",
+      "description": "Uniqueness index document preventing duplicate Transaction IDs.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "requestId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requestId", "createdAt"]
+    },
+    "Course": {
+      "title": "Course",
+      "description": "Digital academy course catalog item with module and lesson metadata.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "category": { "type": "string" },
+        "description": { "type": "string" },
+        "instructorName": { "type": "string" },
+        "priceInr": { "type": "integer" },
+        "durationHours": { "type": "integer" },
+        "lessonsCount": { "type": "integer" },
+        "published": { "type": "boolean" },
+        "thumbnailKey": { "type": "string" },
+        "batchName": { "type": "string" },
+        "syllabusSummary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "description", "instructorName", "priceInr", "durationHours", "lessonsCount", "published", "thumbnailKey", "createdAt", "updatedAt"]
+    },
+    "Enrollment": {
+      "title": "Enrollment",
+      "description": "Course entitlement separating lifetime content access from 6-month mentorship support.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "lifetimeContentAccess": { "type": "boolean" },
+        "mentorshipStartAt": { "type": "string", "format": "date-time" },
+        "mentorshipEndsAt": { "type": "string", "format": "date-time" },
+        "progressPercent": { "type": "integer" },
+        "completedLessons": { "type": "integer" },
+        "totalLessons": { "type": "integer" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "courseId", "courseTitle", "lifetimeContentAccess", "mentorshipStartAt", "mentorshipEndsAt", "progressPercent", "completedLessons", "totalLessons", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "Assignment": {
+      "title": "Assignment",
+      "description": "Course assignment with rubric criteria and deadline.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "instructions": { "type": "string" },
+        "rubric": { "type": "string" },
+        "submissionType": { "type": "string" },
+        "maxScore": { "type": "integer" },
+        "dueDateLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "courseTitle", "title", "instructions", "rubric", "submissionType", "maxScore", "dueDateLabel", "createdAt", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student assignment submission with AI preliminary evaluation and mentor approval state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "assignmentId": { "type": "string" },
+        "assignmentTitle": { "type": "string" },
+        "courseId": { "type": "string" },
+        "contentText": { "type": "string" },
+        "resourceLink": { "type": "string" },
+        "attachmentLabel": { "type": "string" },
+        "status": { "type": "string", "enum": ["SUBMITTED", "AI_EVALUATED", "APPROVED", "APPEAL_REQUESTED", "RESUBMIT_REQUIRED"] },
+        "aiScore": { "type": "integer" },
+        "aiStrengths": { "type": "string" },
+        "aiWeaknesses": { "type": "string" },
+        "aiSuggestions": { "type": "string" },
+        "aiLimitations": { "type": "string" },
+        "finalScore": { "type": "integer" },
+        "reviewerNote": { "type": "string" },
+        "appealReason": { "type": "string" },
+        "reviewedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "assignmentId", "assignmentTitle", "courseId", "contentText", "status", "aiScore", "finalScore", "createdAt", "updatedAt"]
+    },
+    "PointsLedgerEntry": {
+      "title": "PointsLedgerEntry",
+      "description": "Immutable verified points award record created only by Super Admin or authorized reviewer.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "points": { "type": "integer" },
+        "reason": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "awardedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "points", "reason", "sourceType", "awardedBy", "createdAt"]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "PII-free competitive ranking entry visible to authenticated academy members.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "courseCategory": { "type": "string" },
+        "batchName": { "type": "string" },
+        "totalPoints": { "type": "integer" },
+        "weeklyPoints": { "type": "integer" },
+        "monthlyPoints": { "type": "integer" },
+        "performanceScore": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "username", "courseCategory", "batchName", "totalPoints", "weeklyPoints", "monthlyPoints", "performanceScore", "updatedAt"]
+    },
+    "LiveSession": {
+      "title": "LiveSession",
+      "description": "Scheduled live mentorship class or Q&A session.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "hostName": { "type": "string" },
+        "courseCategory": { "type": "string" },
+        "batchName": { "type": "string" },
+        "scheduleLabel": { "type": "string" },
+        "meetingNote": { "type": "string" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED"] },
+        "attendeeCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "hostName", "courseCategory", "batchName", "scheduleLabel", "meetingNote", "status", "attendeeCount", "createdAt", "updatedAt"]
+    },
+    "Certificate": {
+      "title": "Certificate",
+      "description": "Verified course completion certificate issued by Super Admin.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "courseId": { "type": "string" },
+        "courseTitle": { "type": "string" },
+        "certificateCode": { "type": "string" },
+        "issueDateLabel": { "type": "string" },
+        "revoked": { "type": "boolean" },
+        "issuedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "courseId", "courseTitle", "certificateCode", "issueDateLabel", "revoked", "issuedBy", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Academy community post with moderation flags.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "category": { "type": "string" },
+        "likesCount": { "type": "integer" },
+        "reported": { "type": "boolean" },
+        "hidden": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorRole", "title", "body", "category", "likesCount", "reported", "hidden", "createdAt", "updatedAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "In-app doubt and support request without external WhatsApp links.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "studentName": { "type": "string" },
+        "subject": { "type": "string" },
+        "message": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "IN_PROGRESS", "RESOLVED"] },
+        "reply": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "studentName", "subject", "message", "status", "createdAt", "updatedAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Official academy announcement.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "audience": { "type": "string" },
+        "authorName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "body", "audience", "authorName", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Security and administrative action audit trail.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorRole": { "type": "string" },
+        "action": { "type": "string" },
+        "targetId": { "type": "string" },
+        "details": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorRole", "action", "targetId", "details", "createdAt"]
+    },
+    "TodoItem": {
+      "title": "TodoItem",
+      "description": "Student daily productivity to-do task.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "dueLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "completed", "dueLabel", "createdAt", "updatedAt"]
+    },
+    "NotificationItem": {
+      "title": "NotificationItem",
+      "description": "User-scoped notification item for payment and academic updates.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "message", "category", "readFlag", "createdAt"]
+    },
+    "LessonProgress": {
+      "title": "LessonProgress",
+      "description": "Tracks lesson completion and video playback resume position.",
+      "type": "object",
+      "properties": {
+        "courseId": { "type": "string" },
+        "lessonId": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "positionSeconds": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["courseId", "lessonId", "completed", "positionSeconds", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/platform_owner/{ownerKey}": { "schema": "PlatformOwner", "description": "Singleton exclusive Super Admin record." },
+    "/users/{userId}": { "schema": "UserAccount", "description": "Core account records isolated per user." },
+    "/users/{userId}/private_info/{docId}": { "schema": "UserPrivateInfo", "description": "Isolated PII records." },
+    "/users/{userId}/daily_todos/{todoId}": { "schema": "TodoItem", "description": "Daily productivity tasks." },
+    "/users/{userId}/notifications/{notifId}": { "schema": "NotificationItem", "description": "In-app notifications." },
+    "/users/{userId}/lesson_progress/{progressId}": { "schema": "LessonProgress", "description": "Course lesson completion and video resume state." },
+    "/admins/{adminUid}": { "schema": "AdminRecord", "description": "Admin role grants managed solely by Super Admin." },
+    "/instructors/{instructorId}": { "schema": "InstructorRecord", "description": "Instructors and commission/payout tracking." },
+    "/payment_requests/{requestId}": { "schema": "PaymentRequest", "description": "Manual Transaction ID payment verification queue." },
+    "/transaction_ids/{txId}": { "schema": "TransactionLock", "description": "Unique Transaction ID locks." },
+    "/courses/{courseId}": { "schema": "Course", "description": "Published and draft academy courses." },
+    "/enrollments/{enrollmentId}": { "schema": "Enrollment", "description": "Course entitlements with lifetime content and 6-month mentorship separation." },
+    "/assignments/{assignmentId}": { "schema": "Assignment", "description": "Course assignments and evaluation rubrics." },
+    "/submissions/{submissionId}": { "schema": "Submission", "description": "Student assignment submissions and AI evaluations." },
+    "/points_ledger/{entryId}": { "schema": "PointsLedgerEntry", "description": "Immutable verified points ledger." },
+    "/leaderboard_entries/{userId}": { "schema": "LeaderboardEntry", "description": "PII-free competitive ranking board." },
+    "/live_sessions/{sessionId}": { "schema": "LiveSession", "description": "Scheduled live sessions." },
+    "/certificates/{certificateId}": { "schema": "Certificate", "description": "Course completion certificates." },
+    "/community_posts/{postId}": { "schema": "CommunityPost", "description": "Academy community feed." },
+    "/support_tickets/{ticketId}": { "schema": "SupportTicket", "description": "In-app support and doubt tickets." },
+    "/announcements/{announcementId}": { "schema": "Announcement", "description": "Official announcements." },
+    "/audit_logs/{logId}": { "schema": "AuditLog", "description": "Administrative security audit logs." }
+  }
+}

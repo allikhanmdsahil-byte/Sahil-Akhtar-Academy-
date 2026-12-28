@@ -1,0 +1,6 @@
+{
+  "name": "Sahil Akhtar Academy",
+  "description": "Digital skills academy platform with payment verification, exclusive Super Admin controls, multi-role dashboards, LMS courses, AI assignment evaluation, rankings, live sessions, community, and content protection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
